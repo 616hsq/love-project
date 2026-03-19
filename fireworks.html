@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Love</title>
+    <style>
+        * { margin: 0; padding: 0; overflow: hidden; }
+        body {
+            background: #000;
+            width: 100vw; height: 100vh;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0; left: 0;
+            z-index: 1;
+        }
+
+        /* 唯美花瓣 */
+        .petal {
+            position: absolute;
+            z-index: 999;
+            pointer-events: none;
+            background: linear-gradient(45deg, #ff8fab, #ff5e8f);
+            border-radius: 100% 0 100% 70%;
+            animation: fall linear infinite;
+            opacity: 0.85;
+        }
+        @keyframes fall {
+            0% { transform: translate(0,0) rotate(0deg); }
+            100% { transform: translate(80px, 100vh) rotate(720deg); }
+        }
+
+        /* 中间霓虹名字 */
+        .name {
+            position: absolute;
+            top: 40%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 888;
+            font-size: 60px;
+            font-weight: bold;
+            color: #ff5e8f;
+            text-shadow: 0 0 15px #ff8fab, 0 0 30px #ff2d6c;
+            letter-spacing: 3px;
+            white-space: nowrap;
+        }
+
+        /* I LOVE YOU 动态文字 */
+        .love-text {
+            position: absolute;
+            top: 55%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 888;
+            font-size: 36px;
+            font-weight: 600;
+            color: #ffffff;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ff2d6c;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            animation: heartbeat 1.5s ease-in-out infinite alternate;
+        }
+        @keyframes heartbeat {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+        }
+    </style>
+</head>
+
+<body>
+<canvas id="canvas"></canvas>
+
+<div class="name">Dear baby</div>
+<div class="love-text">I ❤️ U</div>
+
+<script>
+// ========== 花瓣 ==========
+function createPetal(){
+    let p = document.createElement("div");
+    p.classList.add("petal");
+    let size = Math.random()*18 + 10 + "px";
+    p.style.width = size;
+    p.style.height = size;
+    p.style.left = Math.random()*window.innerWidth + "px";
+    p.style.top = "-20px";
+    p.style.animationDuration = Math.random()*3 + 4 + "s";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),7000);
+}
+setInterval(createPetal,100);
+
+// ========== 唯美烟花 ==========
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function random(min,max){ return Math.random()*(max-min)+min; }
+
+class Particle{
+    constructor(x,y,color){
+        this.x = x; this.y = y;
+        this.speed = random(2,7);
+        this.angle = random(0,Math.PI*2);
+        this.gravity = 0.04;
+        this.vx = Math.cos(this.angle)*this.speed;
+        this.vy = Math.sin(this.angle)*this.speed;
+        this.alpha = 1;
+        this.decay = random(0.006,0.01);
+        this.color = color;
+    }
+    update(){
+        this.vy += this.gravity;
+        this.x += this.vx; this.y += this.vy;
+        this.alpha -= this.decay;
+    }
+    draw(){
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,2.2,0,Math.PI*2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+let particles = [];
+function fire(){
+    let x = random(50,canvas.width-50);
+    let y = random(50,canvas.height/2);
+    let colors = ["#ff2d6c","#ff8fab","#00eaff","#ffb700","#9d4edd"];
+    let c = colors[Math.floor(random(0,colors.length))];
+    for(let i=0;i<160;i++) particles.push(new Particle(x,y,c));
+}
+
+function animate(){
+    ctx.fillStyle = "rgba(0,0,0,0.15)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    for(let i=particles.length-1;i>=0;i--){
+        let p = particles[i];
+        p.update(); p.draw();
+        if(p.alpha<=0) particles.splice(i,1);
+    }
+    requestAnimationFrame(animate);
+}
+
+setInterval(fire,900);
+animate();
+
+// ========== 本地音乐 100% 能响 ==========
+let audio = null;
+function playMusic() {
+  if (audio) return;
+  audio = new Audio("weileyujianni.mp3"); // 只用改这一行！
+  audio.loop = true;
+  audio.volume = 0.8;
+  audio.play().catch(err => console.log(err));
+}
+document.addEventListener("click", playMusic);
+document.addEventListener("touchstart", playMusic);
+</script>
+</body>
+</html>
